@@ -109,6 +109,39 @@ python step2_uq/scripts/run_uq_o1.py   # order 1 → Sobol screening (~70 Energy
 python step2_uq/scripts/run_uq_o2.py   # order 2 on the dominant set → PDF (~56 runs)
 ```
 
+## GWP sweep — order-2 PCE at several carbon budgets
+
+Robust cost–CO₂ curve: an **order-2 PCE is run at each GWP limit**, from 125 % down to 0 %
+(**100 % = 40 000 ktCO₂-eq/yr**). This reproduces the course's "cost vs CO₂ emissions with
+uncertainty bands" (mean ± 2σ).
+
+- **Uncertain set**: a teammate-provided **9-parameter** `stochastic_space` (two of them —
+  `c_op_syn_fuels` and `c_inv_e_prop` — modelled as **Gaussian**, the rest Uniform).
+- **Resources.csv**: a teammate-provided version with higher electrofuel prices
+  (e.g. AMMONIA_RE 0.09925 vs 0.0818 M€/GWh). Kept here as
+  `config/gwp_sweep/Resources_2035_teammate.csv` — to reproduce, copy it to `Data/2035/Resources.csv`.
+- Per level: 9 params, degree 2 → **110 model evaluations** (6 levels → 660 EnergyScope runs).
+
+| GWP | % | Mean cost [M€/yr] | Std [M€] | 95 % band (±2σ) | LOO |
+|---|---|---|---|---|---|
+| 50 000 | 125 % | 44 106 | 4 525 | [35 057, 53 155] | 1.1 % |
+| 40 000 | 100 % | 45 764 | 4 390 | [36 985, 54 544] | 0.9 % |
+| 30 000 | 75 % | 47 866 | 4 355 | [39 156, 56 576] | 1.1 % |
+| 20 000 | 50 % | 50 592 | 4 596 | [41 400, 59 784] | 1.1 % |
+| 10 000 | 25 % | 54 689 | 5 127 | [44 435, 64 943] | 1.0 % |
+| 0 | 0 % | **70 397** | **7 314** | [55 769, 85 026] | 0.5 % |
+
+**Key finding** (matches the course): tightening the carbon budget raises the cost, and the rise
+**accelerates** near full defossilisation — the jump from 25 % to 0 % alone adds ~15 700 M€/yr.
+The **uncertainty also explodes at 0 %** (σ 7 314 vs ~4 400 elsewhere): a fully decarbonised
+system is both much more expensive and much more uncertain. All LOO errors < 1.1 % → accurate
+surrogates. GWP = 0 stays feasible because EnergyScope can defossilise via unlimited renewable
+imports (at a cost).
+
+Artifacts: `results/gwp_sweep/cost_vs_gwp.html` (mean ± 2σ curve), `gwp_sweep_summary.csv`,
+and per-level PCE outputs in `results/gwp_sweep/gwp_<pct>/` (Sobol, PDF/CDF, stats).
+Script: `scripts/run_gwp_sweep.py`.
+
 ## Next (steps 6–11, not done yet)
 - Step 6: plot the cost PDF (data already in `results/order2/`).
 - Steps 7–9: literature-based ways to reduce the RE-ammonia uncertainty, then re-run order 2 with a

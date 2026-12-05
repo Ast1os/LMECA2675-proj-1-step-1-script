@@ -1,0 +1,10 @@
+name,First-order Sobol indices,Total-order Sobol indices  
+c_inv_e_prop,0.363362,0.365189  
+c_op_syn_fuels,0.327447,0.336236  
+f_max_nuc,0.169166,0.177313  
+c_inv_car,0.032537,0.034294  
+param_i_rate,0.032390,0.033094  
+c_op_electricity,0.030181,0.030785  
+passenger_extra,0.020624,0.021067  
+c_inv_pv,0.011792,0.012458  
+c_op_hydrocarbons,0.000618,0.001447  
