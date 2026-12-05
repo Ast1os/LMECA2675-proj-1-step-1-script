@@ -138,7 +138,21 @@ system is both much more expensive and much more uncertain. All LOO errors < 1.1
 surrogates. GWP = 0 stays feasible because EnergyScope can defossilise via unlimited renewable
 imports (at a cost).
 
-Artifacts: `results/gwp_sweep/cost_vs_gwp.html` (mean ± 2σ curve), `gwp_sweep_summary.csv`,
+**Deterministic run at nominal values** (one EnergyScope run per level, same Resources.csv),
+compared with the mean of the UQ runs:
+
+| GWP | 125 % | 100 % | 75 % | 50 % | 25 % | 0 % |
+|---|---|---|---|---|---|---|
+| Deterministic [b€/yr] | 45.3 | 47.1 | 49.1 | 51.8 | 56.2 | 70.8 |
+| UQ mean [b€/yr] | 44.1 | 45.8 | 47.9 | 50.6 | 54.7 | 70.4 |
+
+The deterministic run sits 0.5–1.5 b€ above the UQ mean, and both converge at 0 %.
+
+![Cost vs GWP with PDFs](results/gwp_sweep/cost_vs_gwp_pdfs.png)
+
+Artifacts: `results/gwp_sweep/cost_vs_gwp_pdfs.png` (course-style figure: ±2σ band, UQ mean,
+deterministic run, sideways PDFs), `deterministic_nominal.json`,
+`results/gwp_sweep/cost_vs_gwp.html` (interactive mean ± 2σ curve), `gwp_sweep_summary.csv`,
 and per-level PCE outputs in `results/gwp_sweep/gwp_<pct>/` (Sobol, PDF/CDF, stats).
 Script: `scripts/run_gwp_sweep.py`.
 
