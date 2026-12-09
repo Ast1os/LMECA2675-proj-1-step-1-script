@@ -109,7 +109,46 @@ python step2_uq/scripts/run_uq_o1.py   # order 1 → Sobol screening (~70 Energy
 python step2_uq/scripts/run_uq_o2.py   # order 2 on the dominant set → PDF (~56 runs)
 ```
 
-## GWP sweep — order-2 PCE at several carbon budgets
+## GWP sweep v2 — corrected config (reference results)
+
+Re-run of the GWP sweep with the **corrected teammate config** (`config_fully_modified.zip`,
+stored in `config/gwp_sweep_v2/`). Changes vs v1:
+
+| File | Parameter | v1 | v2 |
+|---|---|---|---|
+| Resources.csv | AMMONIA_RE / METHANOL_RE / GAS_RE / H2_RE c_op | 0.099 / 0.135 / 0.144 / 0.145 | **0.162 / 0.174 / 0.178 / 0.120** |
+| design_space | `c_op_syn_fuels` nominal | 0.213 | **0** |
+| stochastic_space | `c_inv_e_prop` (Gaussian σ) | 0.396 | **0.229** |
+
+Same method: order-2 PCE on 9 uncertain parameters at each GWP level (100 % = 40 000 ktCO₂-eq/yr),
+660 EnergyScope runs, new result folders so no v1 sample is reused. The deterministic run uses the
+v2 `design_space` nominal values of the 9 parameters (incl. `f_max_nuc` = 2.81 GW, the centre of
+its uncertainty range).
+
+| GWP | % | Mean cost [M€/yr] | Std [M€] | 95 % band (±2σ) | Deterministic [M€/yr] | LOO |
+|---|---|---|---|---|---|---|
+| 50 000 | 125 % | 44 442 | 3 829 | [36 783, 52 100] | 45 120 | 1.2 % |
+| 40 000 | 100 % | 46 039 | 3 668 | [38 704, 53 375] | 46 375 | 0.9 % |
+| 30 000 | 75 % | 48 243 | 3 665 | [40 914, 55 573] | 48 574 | 0.6 % |
+| 20 000 | 50 % | 51 015 | 4 139 | [42 738, 59 293] | 50 887 | 0.5 % |
+| 10 000 | 25 % | 54 499 | 4 868 | [44 764, 64 234] | 54 480 | 0.3 % |
+| 0 | 0 % | **69 913** | **7 757** | [54 399, 85 428] | 70 002 | 0.1 % |
+
+**Findings.** Same shape as v1: the cost rises faster and faster as the carbon budget tightens
+(+15 400 M€/yr between 25 % and 0 %), and the uncertainty roughly doubles at full defossilisation
+(σ 7 757 vs ~3 700 at 100 %). Compared with v1, the mean barely moves but σ is ~15 % smaller at
+high GWP (narrower `c_inv_e_prop` uncertainty). The deterministic run now sits within ±0.7 b€ of
+the UQ mean at every level.
+
+![Cost vs GWP with PDFs (v2)](results/gwp_sweep_v2/cost_vs_gwp_pdfs.png)
+
+Artifacts: `results/gwp_sweep_v2/` (figure, `gwp_sweep_summary.csv`, `deterministic_nominal.json`,
+per-level PCE outputs in `gwp_<pct>/`). Script: `scripts/run_gwp_sweep_v2.py`.
+
+## GWP sweep v1 — superseded (config error)
+
+> Kept for traceability only. The teammate config used here contained errors (electrofuel prices,
+> `c_op_syn_fuels` nominal, `c_inv_e_prop` spread). Use **v2** above.
 
 Robust cost–CO₂ curve: an **order-2 PCE is run at each GWP limit**, from 125 % down to 0 %
 (**100 % = 40 000 ktCO₂-eq/yr**). This reproduces the course's "cost vs CO₂ emissions with
